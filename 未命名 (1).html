@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>华东五区BIGDAY测算器</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        }
+        body {
+            background: linear-gradient(90deg, #eef6ff 0%, #f5f7fc 100%);
+            min-height: 100vh;
+            padding: 30px 20px;
+        }
+        .page-title {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        .page-title h1 {
+            font-size: 42px;
+            color: #1a202c;
+            margin-bottom: 15px;
+        }
+        .page-title p {
+            font-size: 20px;
+            color: #4a5568;
+            line-height: 1.6;
+        }
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 340px 1fr;
+            gap: 30px;
+        }
+        .card {
+            background: #ffffff;
+            border-radius: 16px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            padding: 28px;
+        }
+        .card-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+        .card-header .num {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: #e6edff;
+            color: #2b78e4;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            margin-right: 12px;
+            font-size: 15px;
+        }
+        .card-header h2 {
+            font-size: 22px;
+            color: #1a202c;
+        }
+        /* 左侧输入区 */
+        .input-group {
+            margin-bottom: 20px;
+        }
+        .input-group label {
+            display: block;
+            font-size: 18px;
+            color: #1a202c;
+            margin-bottom: 12px;
+            font-weight: 500;
+        }
+        .input-group input {
+            width: 100%;
+            height: 54px;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 0 16px;
+            font-size: 18px;
+            outline: none;
+            transition: border 0.2s;
+        }
+        .input-group input:focus {
+            border-color: #2b78e4;
+        }
+        .calc-btn {
+            width: 100%;
+            height: 54px;
+            background: #2b78e4;
+            color: #fff;
+            border: none;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background 0.2s;
+            margin-bottom: 20px;
+        }
+        .calc-btn:hover {
+            background: #1f66cc;
+        }
+        .tip-text {
+            font-size: 14px;
+            color: #718096;
+            line-height: 1.6;
+            margin-bottom: 25px;
+        }
+        .tip-text strong {
+            color: #4a5568;
+        }
+        .divider {
+            border-bottom: 1px dashed #e2e8f0;
+            margin: 20px 0;
+        }
+        .quick-demo-title {
+            font-size: 16px;
+            color: #4a5568;
+            margin-bottom: 15px;
+            font-weight: 500;
+        }
+        .demo-btn {
+            width: 100%;
+            height: 48px;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            background: #f7fafc;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 16px;
+            margin-bottom: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .demo-btn:hover {
+            background: #edf2f7;
+            border-color: #cbd5e0;
+        }
+        .demo-btn .left {
+            font-size: 15px;
+            color: #1a202c;
+        }
+        .demo-btn .right {
+            font-size: 14px;
+            color: #718096;
+        }
+        .error-tip {
+            color: #e53935;
+            font-size: 14px;
+            margin-top: 10px;
+            display: none;
+        }
+        /* 右侧结果区 */
+        .result-placeholder {
+            color: #718096;
+            font-size: 17px;
+            line-height: 1.7;
+        }
+        .result-placeholder strong {
+            color: #4a5568;
+        }
+        .result-detail {
+            display: none;
+        }
+        .result-detail .item {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid #f0f2f5;
+        }
+        .result-detail .item:last-child {
+            border-bottom: none;
+        }
+        .result-detail .label {
+            color: #4a5568;
+            font-size: 16px;
+        }
+        .result-detail .value {
+            color: #1a202c;
+            font-size: 17px;
+            font-weight: 600;
+        }
+        .stage-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 14px 16px;
+            background: #f7fafc;
+            border-radius: 10px;
+            margin-bottom: 12px;
+        }
+        .stage-item .name {
+            font-size: 16px;
+            color: #1a202c;
+        }
+        .stage-item .amount {
+            font-size: 17px;
+            color: #2b78e4;
+            font-weight: 600;
+        }
+        .checklist-item {
+            display: flex;
+            align-items: center;
+            padding: 10px 0;
+            font-size: 15px;
+            color: #4a5568;
+        }
+        .checklist-item .check-icon {
+            color: #22c55e;
+            margin-right: 10px;
+            font-size: 18px;
+        }
+    </style>
+</head>
+<body>
+    <div class="page-title">
+        <h1>华东五区BIGDAY测算器</h1>
+        <p>输入 直播单日目标金额，系统将根据既定 计提比例 与 封顶规则 自动计算总可发放资源金额，<br>并按阶段解锁规则拆分每一笔发放金额。</p>
+    </div>
+
+    <div class="container">
+        <!-- 左侧输入区 -->
+        <div class="left-col">
+            <div class="card">
+                <div class="card-header">
+                    <div class="num" style="background: #dbeafe; color: #2b78e4;">1</div>
+                    <h2>输入直播目标金额</h2>
+                </div>
+                <div class="input-group">
+                    <label>直播单日目标金额（元）</label>
+                    <input type="text" id="targetInput" placeholder="例如：80000">
+                    <div class="error-tip" id="errorTip"></div>
+                </div>
+                <button class="calc-btn" onclick="calcAward()">计算</button>
+                <div class="tip-text">说明：当前规则仅支持 <strong>目标金额 ≥ 50000 元</strong> 的场景，金额统一保留两位小数。</div>
+                <div class="divider"></div>
+                <div class="quick-demo-title">快速示例</div>
+                <div class="demo-btn" onclick="fillDemo(80000)">
+                    <div class="left">目标：80,000 元</div>
+                    <div class="right">1.5% 档 · 封顶 1500</div>
+                </div>
+                <div class="demo-btn" onclick="fillDemo(100000)">
+                    <div class="left">目标：100,000 元</div>
+                    <div class="right">2% 档 · 封顶 20000</div>
+                </div>
+                <div class="demo-btn" onclick="fillDemo(2000000)">
+                    <div class="left">目标：2,000,000 元</div>
+                    <div class="right">2% 档 · 封顶 40000</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 右侧结果区 -->
+        <div class="right-col">
+            <!-- 1. 计算结果总览 -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="num" style="background: #d1fae5; color: #10b981;">2</div>
+                    <h2>计算结果总览</h2>
+                </div>
+                <div class="result-placeholder" id="overviewPlaceholder">
+                    暂无计算结果，请先在左侧输入直播目标金额并点击「计算」，或点击任一示例快速验证。
+                </div>
+                <div class="result-detail" id="overviewDetail">
+                    <div class="item">
+                        <div class="label">输入直播目标金额</div>
+                        <div class="value" id="resTarget">0.00 元</div>
+                    </div>
+                    <div class="item">
+                        <div class="label">所属档位 &amp; 规则</div>
+                        <div class="value" id="resRule">-</div>
+                    </div>
+                    <div class="item">
+                        <div class="label">按比例计算基础发放金额</div>
+                        <div class="value" id="resBase">0.00 元</div>
+                    </div>
+                    <div class="item">
+                        <div class="label">封顶后最终总发放金额</div>
+                        <div class="value" id="resTotal">0.00 元</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2. 分阶段解锁发放明细 -->
+            <div class="card" style="margin-top: 20px;">
+                <div class="card-header">
+                    <div class="num" style="background: #ede9fe; color: #7c3aed;">3</div>
+                    <h2>分阶段解锁发放明细</h2>
+                </div>
+                <div class="result-placeholder" id="stagePlaceholder">
+                    计算完成后，这里将展示 <strong>前置发放</strong>、<strong>30% 完成率解锁</strong>、<strong>80% 完成率解锁</strong> 三笔金额的拆分明细。
+                </div>
+                <div class="result-detail" id="stageDetail">
+                    <div class="stage-item">
+                        <div class="name">前置发放（初始解锁，无需达标）</div>
+                        <div class="amount" id="resFirst">0.00 元</div>
+                    </div>
+                    <div class="stage-item">
+                        <div class="name">完成 30% 目标解锁发放</div>
+                        <div class="amount" id="resSecond">0.00 元</div>
+                    </div>
+                    <div class="stage-item">
+                        <div class="name">完成 80% 目标解锁发放</div>
+                        <div class="amount" id="resThird">0.00 元</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3. 计算过程检查表 -->
+            <div class="card" style="margin-top: 20px;">
+                <div class="card-header">
+                    <div class="num" style="background: #1f2937; color: #fff;">4</div>
+                    <h2>计算过程检查表</h2>
+                </div>
+                <div class="result-placeholder" id="checklistPlaceholder">
+                    每次计算后，这里会生成一份结构化「口径检查表」，方便对齐财务口径与业务规则。
+                </div>
+                <div class="result-detail" id="checklistDetail">
+                    <div class="checklist-item">
+                        <span class="check-icon">✓</span>
+                        <span id="check1">已校验：目标金额 ≥ 50000 元</span>
+                    </div>
+                    <div class="checklist-item">
+                        <span class="check-icon">✓</span>
+                        <span id="check2">已校验：计提比例规则匹配</span>
+                    </div>
+                    <div class="checklist-item">
+                        <span class="check-icon">✓</span>
+                        <span id="check3">已校验：基础金额未超过对应档位封顶值</span>
+                    </div>
+                    <div class="checklist-item">
+                        <span class="check-icon">✓</span>
+                        <span id="check4">已校验：分阶段发放比例 30%/50%/20% 拆分无误</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 快速示例填充
+        function fillDemo(val) {
+            document.getElementById('targetInput').value = val;
+            calcAward();
+        }
+
+        // 核心计算逻辑
+        function calcAward() {
+            const inputVal = document.getElementById('targetInput').value.trim();
+            const errorTip = document.getElementById('errorTip');
+            errorTip.style.display = 'none';
+
+            // 输入校验
+            if (isNaN(inputVal) || inputVal === '' || Number(inputVal) <= 0) {
+                errorTip.innerText = '输入错误！请输入大于0的有效数字金额';
+                errorTip.style.display = 'block';
+                hideAllResults();
+                return;
+            }
+
+            const target = parseFloat(inputVal);
+            let rate, maxLimit, ruleText, baseAward, totalAward;
+
+            // 档位判断
+            if (target >= 50000 && target <= 100000) {
+                rate = 0.015;
+                maxLimit = 1500;
+                ruleText = '5万~10万档 | 计提比例1.5% | 单日封顶1500元';
+            } else if (target > 100000 && target <= 1000000) {
+                rate = 0.02;
+                maxLimit = 20000;
+                ruleText = '10万~100万档 | 计提比例2% | 单日封顶20000元';
+            } else if (target > 1000000) {
+                rate = 0.02;
+                maxLimit = 40000;
+                ruleText = '100万以上档 | 计提比例2% | 单日封顶40000元';
+            } else {
+                errorTip.innerText = '目标金额低于50000元，不在核算档位范围内';
+                errorTip.style.display = 'block';
+                hideAllResults();
+                return;
+            }
+
+            // 计算
+            baseAward = target * rate;
+            totalAward = baseAward > maxLimit ? maxLimit : baseAward;
+
+            const part1 = totalAward * 0.3;
+            const part2 = totalAward * 0.5;
+            const part3 = totalAward * 0.2;
+
+            // 填充结果
+            document.getElementById('resTarget').innerText = target.toFixed(2) + ' 元';
+            document.getElementById('resRule').innerText = ruleText;
+            document.getElementById('resBase').innerText = baseAward.toFixed(2) + ' 元';
+            document.getElementById('resTotal').innerText = totalAward.toFixed(2) + ' 元';
+
+            document.getElementById('resFirst').innerText = part1.toFixed(2) + ' 元';
+            document.getElementById('resSecond').innerText = part2.toFixed(2) + ' 元';
+            document.getElementById('resThird').innerText = part3.toFixed(2) + ' 元';
+
+            // 更新检查表
+            document.getElementById('check1').innerText = `已校验：目标金额 ${target.toFixed(2)} 元 ≥ 50000 元`;
+            document.getElementById('check2').innerText = `已校验：计提比例 ${(rate*100).toFixed(1)}% 规则匹配`;
+            document.getElementById('check3').innerText = `已校验：基础金额 ${baseAward.toFixed(2)} 元 ${baseAward>maxLimit ? '已按封顶值' : '未超过'} ${maxLimit} 元封顶值`;
+            document.getElementById('check4').innerText = `已校验：分阶段发放比例 30%/50%/20% 拆分无误，合计 ${totalAward.toFixed(2)} 元`;
+
+            // 显示结果，隐藏占位
+            showAllResults();
+        }
+
+        function hideAllResults() {
+            document.getElementById('overviewPlaceholder').style.display = 'block';
+            document.getElementById('overviewDetail').style.display = 'none';
+            document.getElementById('stagePlaceholder').style.display = 'block';
+            document.getElementById('stageDetail').style.display = 'none';
+            document.getElementById('checklistPlaceholder').style.display = 'block';
+            document.getElementById('checklistDetail').style.display = 'none';
+        }
+
+        function showAllResults() {
+            document.getElementById('overviewPlaceholder').style.display = 'none';
+            document.getElementById('overviewDetail').style.display = 'block';
+            document.getElementById('stagePlaceholder').style.display = 'none';
+            document.getElementById('stageDetail').style.display = 'block';
+            document.getElementById('checklistPlaceholder').style.display = 'none';
+            document.getElementById('checklistDetail').style.display = 'block';
+        }
+    </script>
+</body>
+</html>
